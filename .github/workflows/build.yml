@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
 
@@ -38,6 +38,8 @@ jobs:
             -configuration Release \
             -sdk appletvos \
             SYMROOT="$PWD/build" \
+            SWIFT_OPTIMIZATION_LEVEL=-Onone \
+            SWIFT_COMPILATION_MODE=singlefile \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" 2>&1 | tee build.log
@@ -45,7 +47,7 @@ jobs:
       - name: Show errors
         if: failure()
         run: |
-          grep -E "error" build.log | head -n 40 || true
+          grep -n -E "error|Stack dump|Please submit|While |Swift version" build.log | head -n 80 || true
 
       - name: Package IPA
         run: |
