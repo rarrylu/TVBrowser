@@ -44,7 +44,8 @@ jobs:
 
       - name: 編譯失敗時列出錯誤
         if: failure()
-        run: grep -E "error:|warning: .*Swift" build.log | head -n 40 || true
+        run: |
+          grep -E "error:" build.log | head -n 40 || true
 
       - name: 打包 IPA
         run: |
