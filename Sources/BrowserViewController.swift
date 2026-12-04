@@ -61,7 +61,7 @@ final class BrowserViewController: UIViewController {
 
     private var web: WebViewBridge?
     private let cursor = CursorView()
-    private let progressBar = UIProgressView(progressViewStyle: .bar)
+    private let progressBar = UIProgressView(progressViewStyle: .default)
     private let toastLabel = ToastLabel()
 
     private var lastTouch: CGPoint?
