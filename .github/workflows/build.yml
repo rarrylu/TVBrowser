@@ -9,16 +9,29 @@ jobs:
   build:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: 安裝 XcodeGen
         run: brew install xcodegen
+
+      - name: 顯示 Xcode 版本與已安裝的 SDK
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: 下載 tvOS 開發元件
+        run: |
+          if ! xcodebuild -showsdks | grep -q appletvos; then
+            xcodebuild -downloadPlatform tvOS
+          fi
+          xcodebuild -showsdks | grep -i tvos
 
       - name: 產生 Xcode 專案
         run: xcodegen generate
 
       - name: 編譯（不簽章，交給 atvloadly 簽）
         run: |
+          set -o pipefail
           xcodebuild \
             -project TVBrowser.xcodeproj \
             -target TVBrowser \
@@ -27,7 +40,11 @@ jobs:
             SYMROOT="$PWD/build" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            CODE_SIGN_IDENTITY="" 2>&1 | tee build.log
+
+      - name: 編譯失敗時列出錯誤
+        if: failure()
+        run: grep -E "error:|warning: .*Swift" build.log | head -n 40 || true
 
       - name: 打包 IPA
         run: |
